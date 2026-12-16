@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Zoodini</title>
+  <link rel="icon" href="data:,">
+  <style>
+    body { display:grid; place-items:center; height:100dvh; margin:0; background:#101321; overflow:hidden; }
+    #canvas { display:block; width:min(100vw, 177.77778dvh) !important; height:auto !important; aspect-ratio:16/9; }
+  </style>
+</head>
+<body>
+  <canvas id="canvas" aria-label="Zoodini"></canvas>
+  <script src="app.js"></script>
+  <script>
+    // GDIAC binds its vertex buffer once before resolving attribute locations.
+    // Ignore the -1 sentinel on this game's context until the shader attaches.
+    const canvas = document.querySelector('#canvas');
+    const createContext = canvas.getContext.bind(canvas);
+    canvas.getContext = function(kind, ...options) {
+      const gl = createContext(kind, ...options);
+      if (gl && kind.includes('webgl')) {
+        for (const method of ['enableVertexAttribArray','vertexAttribPointer','disableVertexAttribArray']) {
+          const original = gl[method].bind(gl);
+          gl[method] = (location, ...params) => {
+            if (location !== -1) original(location, ...params);
+          };
+        }
+        canvas.getContext = createContext;
+      }
+      return gl;
+    };
+    window.addEventListener('load', () => main());
+  </script>
+</body>
+</html>

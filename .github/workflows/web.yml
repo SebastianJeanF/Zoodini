@@ -26,13 +26,11 @@ jobs:
       - name: Build web game
         run: |
           gradle -p web -Dorg.gradle.jvmargs=-Xmx5g gdx_teavm_web_js_build
-          find web/build -name index.html
-          root=$(dirname "$(find web/build -name index.html | head -1)")
-          ls -lah "$root"
-          head -c 2500 "$root/index.html"
+          root=web/build/dist/js/webapp
+          cp web/index.html "$root/index.html"
           echo "WEB_ROOT=$root" >> "$GITHUB_ENV"
       - name: Test game in Chromium
         run: |
           npm install --no-save --ignore-scripts playwright-core@1.56.1
           python3 -m http.server 8080 -d "$WEB_ROOT" > /tmp/web.log 2>&1 &
-          node web/smoke.mjs
+          timeout 80 node web/smoke.mjs

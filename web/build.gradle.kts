@@ -8,7 +8,16 @@ repositories {
     maven("https://teavm.org/maven/repository/")
 }
 
-sourceSets.main { java.srcDir("../core/src/main/java") }
+// Keep desktop code and dependencies intact. Adapt only the web build's copy.
+val webCore by tasks.registering(Sync::class) {
+    from("../core/src/main/java")
+    into(layout.buildDirectory.dir("webCore"))
+    filter { line: String -> line
+        .replace("edu.cornell.gdiac.assets.AssetDirectory", "walknroll.zoodini.web.AssetDirectory")
+        .replace("Controllers.get().getXBoxControllers()", "new Array<XBoxController>()")
+    }
+}
+sourceSets.main { java.srcDir(webCore) }
 
 dependencies {
     implementation(files("../dependencies/gdiac.jar"))
@@ -30,5 +39,7 @@ gdxTeaVM {
         htmlWidth = 1280
         htmlHeight = 720
         obfuscated = false
+        preservedClasses.addAll(file("../assets/uiskins/zoodini/uiskin.json").readLines()
+            .filter { it.startsWith("com.badlogic.gdx.") }.map { it.substringBefore(":") })
     }
 }

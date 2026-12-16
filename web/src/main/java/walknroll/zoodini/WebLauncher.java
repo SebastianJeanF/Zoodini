@@ -11,6 +11,11 @@ public final class WebLauncher {
         config.storagePrefix = "zoodini_";
         config.useGL30 = false;
         config.preloadListener = loader -> loader.loadScript("freetype.js");
-        new WebApplication(new GDXRoot(), config);
+        new WebApplication(new GDXRoot() {
+            @Override public void setScreen(com.badlogic.gdx.Screen screen) {
+                super.setScreen(screen);
+                if (screen != null) System.out.println("Scene " + screen.getClass().getSimpleName());
+            }
+        }, config);
     }
 }
