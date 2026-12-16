@@ -12,20 +12,27 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           persist-credentials: false
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
-          java-version: '17'
-      - name: Check runtime dependencies and assets
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v5
+        with:
+          gradle-version: '9.9.3'
+          cache-read-only: false
+      - name: Build web game
         run: |
-          ls -l dependencies
-          du -sh assets/*
-          find assets -type f -size +5M -ls
-          for lib in dependencies/*.jar; do
-            jar tf "$lib" | grep -E '(assets|audio|graphics|render|controllers|input|AssetDirectory|SpriteBatch|GameCanvas|Gdx|Shader)' | head -100
-          done
-      - name: Compile game
-        run: bash gradlew :core:classes
+          gradle -p web -Dorg.gradle.jvmargs=-Xmx5g gdx_teavm_web_js_build
+          find web/build -name index.html
+          root=$(dirname "$(find web/build -name index.html | head -1)")
+          ls -lah "$root"
+          head -c 2500 "$root/index.html"
+          echo "WEB_ROOT=$root" >> "$GITHUB_ENV"
+      - name: Test game in Chromium
+        run: |
+          npm install --no-save --ignore-scripts playwright-core@1.56.1
+          python3 -m http.server 8080 -d "$WEB_ROOT" > /tmp/web.log 2>&1 &
+          node web/smoke.mjs
