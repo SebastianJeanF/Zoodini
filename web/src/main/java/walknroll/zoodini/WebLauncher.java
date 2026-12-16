@@ -21,6 +21,9 @@ public final class WebLauncher {
         new WebApplication(new GDXRoot() {
             @Override public void setScreen(com.badlogic.gdx.Screen screen) {
                 super.setScreen(screen);
+                if (screen instanceof walknroll.zoodini.controllers.screens.GameScene game) {
+                    System.out.println("Level " + game.getCurrentLevel());
+                }
                 if (screen != null) System.out.println("Scene " + screen.getClass().getSimpleName());
             }
         }, loading, config);

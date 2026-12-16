@@ -47,6 +47,19 @@ val webAssets by tasks.registering(Sync::class) {
     exclude("textures/ui/storyboard/panel?.png")
     into(layout.buildDirectory.dir("webAssets"))
     doLast {
+        // The TMX loader resolves individual tile images relative to the map, even
+        // when a TSX defines them. Embed the tree collection with map-relative paths.
+        val trees = destinationDir.resolve("tilesets/trees.tsx").readText().substringAfter("<tileset ")
+        val treeRef = Regex("""<tileset firstgid="(\d+)" source="([^"]*tilesets/)trees\.tsx"\s*/>""")
+        destinationDir.resolve("maps").walkTopDown().filter { it.extension == "tmx" }.forEach { map ->
+            val xml = map.readText()
+            if (treeRef.containsMatchIn(xml)) {
+                map.writeText(treeRef.replace(xml) { match ->
+                    val (gid, folder) = match.destructured
+                    "<tileset firstgid=\"$gid\" " + trees.replace("source=\"trees/", "source=\"" + folder + "trees/")
+                })
+            }
+        }
         val sheet = destinationDir.resolve("textures/ui/storyboard/panelsheet.png")
         val src = ImageIO.read(sheet)
         val dst = BufferedImage(3840, 2160, BufferedImage.TYPE_INT_RGB)

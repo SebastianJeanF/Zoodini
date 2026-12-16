@@ -8,6 +8,7 @@ const browser = await chromium.launch({
 try {
     const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
     const scenes = new Set();
+    let currentLevel;
     const errors = [];
     page.on('pageerror', error => errors.push(error));
     page.on('response', response => {
@@ -20,6 +21,7 @@ try {
         if (text.includes('Fatal Error') || text.includes('WebGL: INVALID')) {
             errors.push(new Error(text));
         }
+        if (/^Level [0-9]+$/.test(text)) currentLevel = Number(text.slice(6));
         if (text.startsWith('Scene ')) scenes.add(text.slice(6));
         if (message.type() !== 'warning' || errors.length) console.log(text);
     });
@@ -69,7 +71,32 @@ try {
     const end = await page.screenshot({clip: {x: 22, y: 22, width: 200, height: 200}});
     if (errors.length) throw errors[0];
     assert(!start.equals(end), 'Game did not redraw during movement');
-    console.log('Loaded the first level and rendered gameplay.');
+    assert.equal(currentLevel, 1);
+
+    // Exercise the actual map loader. Each iteration also verifies pausing
+    // and returning to the selector without reloading or clearing the game.
+    for (let level = 2; level <= 19; level++) {
+        scenes.clear();
+        await page.mouse.click(1238, 42, { delay: 100 });
+        await page.waitForTimeout(500);
+        await page.mouse.click(674, 425, { delay: 100 });
+        await waitForScene('LevelSelectScene');
+        if (level === 19) {
+            await page.mouse.move(1137, 324);
+            await page.mouse.down();
+            await page.mouse.move(1137, 594, { steps: 12 });
+            await page.mouse.up();
+            await page.waitForTimeout(500);
+        }
+        const x = 234 + ((level - 1) % 6) * 156;
+        const y = level === 19 ? 545 : Math.min(570, 290 + Math.floor((level - 1) / 6) * 156);
+        console.log('Opening level ' + level);
+        await page.mouse.click(x, y, { delay: 100 });
+        await waitForScene('GameScene');
+        if (errors.length) throw errors[0];
+        assert.equal(currentLevel, level);
+    }
+    console.log('All 19 levels opened successfully.');
 } finally {
     await browser.close();
 }

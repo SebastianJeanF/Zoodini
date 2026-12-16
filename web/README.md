@@ -15,6 +15,6 @@ Open [localhost:8080](http://localhost:8080/) in a desktop browser. The game use
 
 ## Publish
 
-GitHub Actions builds the game on changes to the web target, core Java code, assets or bundled libraries on the `web` branch. It checks the path from the title screen into the first level in Chromium before publishing the static site to GitHub Pages. To refresh the game after a desktop update, merge `main` into `web` and push `web`.
+GitHub Actions builds the game on changes to the web target, core Java code, assets or bundled libraries on the `web` branch. It checks the title screen, character movement and all 19 levels in Chromium before publishing the static site to GitHub Pages. To refresh the game after a desktop update, merge `main` into `web` and push `web`.
 
 The web build uses JBox2D for physics and preloads the game's assets. It packs the seven story panels into a WebGL-friendly grid and uses a browser asset loader for the original manifests. The desktop source and art stay unchanged.
