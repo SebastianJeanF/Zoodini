@@ -9,6 +9,13 @@ try {
     });
     page.on('pageerror', e => {errors.push(e); console.error(e.stack);});
     page.on('response', res => {if (res.status() >= 400) console.error(res.status(),res.url());});
+    await page.addInitScript(() => {
+        const original = Image.prototype.decode;
+        document.addEventListener('load', event => {
+            const t = event.target;
+            if (t.naturalWidth>4096 || t.naturalHeight>4096) console.log('Large texture', t.naturalWidth, t.naturalHeight, t.src.slice(0,100));
+        },true);
+    });
     await page.goto('http://localhost:8080/');
     await page.mouse.click(20,20);
     const frame = async (name) => {
@@ -19,7 +26,7 @@ try {
     for (let i = 0; i < 14 && !errors.length; i++) await page.waitForTimeout(1000);
     if (!errors.length) {
         await frame('menu');
-        for (const [name,x,y] of [['select',130,410],['story',260,275],['game',1160,640]]) {
+        for (const [name,x,y] of [['select',120,455],['story',260,275],['game',1160,640]]) {
             await page.mouse.click(x,y,{delay:100});
             await page.waitForTimeout(1800);
             if (errors.length) break;

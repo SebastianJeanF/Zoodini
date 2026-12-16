@@ -12,6 +12,7 @@ public class WebReflection extends SimpleReflectionPolicy {
         selectClasses(t -> t.name().startsWith("org.jbox2d.") ||
             t.name().startsWith("walknroll.zoodini.") ||
             t.name().startsWith("com.badlogic.gdx.graphics.g2d.freetype.FreeTypeFontGenerator") ||
+            t.name().equals("com.badlogic.gdx.graphics.g2d.BitmapFont") ||
             t.name().equals("com.badlogic.gdx.graphics.Color") ||
             t.name().equals("com.badlogic.gdx.math.Vector2"))
             .foundByName().reflectableFields(field -> true)

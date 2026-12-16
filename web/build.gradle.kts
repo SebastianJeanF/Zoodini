@@ -1,3 +1,7 @@
+import java.awt.RenderingHints
+import java.awt.image.BufferedImage
+import javax.imageio.ImageIO
+
 plugins {
     java
     id("com.github.xpenatan.gdx-teavm") version "1.7.1"
@@ -31,14 +35,44 @@ dependencies {
     implementation("org.apache.commons:commons-text:1.13.0")
 }
 
+// Pack the seven story panels in a grid that fits a 4096px WebGL texture.
+val webAssets by tasks.registering(Sync::class) {
+    from("../assets")
+    exclude("textures/ui/storyboard/panel?.png")
+    into(layout.buildDirectory.dir("webAssets"))
+    doLast {
+        val sheet = destinationDir.resolve("textures/ui/storyboard/panelsheet.png")
+        val src = ImageIO.read(sheet)
+        val dst = BufferedImage(3840, 2160, BufferedImage.TYPE_INT_RGB)
+        val g = dst.createGraphics()
+        g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BICUBIC)
+        for (i in 0..6) {
+            val x = (i % 3) * 1280
+            val y = (i / 3) * 720
+            g.drawImage(src, x, y, x + 1280, y + 720, i * src.width / 7, 0,
+                (i + 1) * src.width / 7, src.height, null)
+        }
+        g.dispose()
+        ImageIO.write(dst, "png", sheet)
+        val manifest = destinationDir.resolve("jsons/assets.json")
+        val data = manifest.readText()
+        val start = data.indexOf("\"storyboard\"")
+        manifest.writeText(data.take(start) + data.drop(start)
+            .replaceFirst("\"rows\": 1", "\"rows\": 3")
+            .replaceFirst("\"cols\": 7", "\"cols\": 3"))
+    }
+}
+tasks.matching { it.name.startsWith("gdx_teavm_") }.configureEach { dependsOn(webAssets) }
+
 gdxTeaVM {
-    assets(file("../assets"))
+    assets(file("build/webAssets"))
     js {
         mainClass = "walknroll.zoodini.WebLauncher"
         htmlTitle = "Zoodini"
         htmlWidth = 1280
         htmlHeight = 720
         obfuscated = false
+        preservedClasses.add("com.badlogic.gdx.graphics.g2d.BitmapFont")
         preservedClasses.addAll(file("../assets/uiskins/zoodini/uiskin.json").readLines()
             .filter { it.startsWith("com.badlogic.gdx.") }.map { it.substringBefore(":") })
     }
