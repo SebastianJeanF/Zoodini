@@ -18,6 +18,12 @@ val webCore by tasks.registering(Sync::class) {
     into(layout.buildDirectory.dir("webCore"))
     filter { line: String -> line
         .replace("edu.cornell.gdiac.assets.AssetDirectory", "walknroll.zoodini.web.AssetDirectory")
+        .replace("sprites.sort(ZoodiniSprite.Comparison);", "sprites.sort(ZoodiniSprite.Comparison); if (webFrames++ < 2) System.out.println(\"sprites \"+sprites.size()+\" avatar \"+getAvatar().getPosition());")
+        .replace("public void draw(SpriteBatch batch, Camera camera) {", "private int webFrames; public void draw(SpriteBatch batch, Camera camera) {")
+        .replace("obj.draw(batch);", "if(webFrames < 3) System.out.println(\"drawing \" + obj.getClass().getSimpleName()); obj.draw(batch);")
+        .replace("mapRenderer.renderTileLayer((TiledMapTileLayer) groundLayer);", "mapRenderer.renderTileLayer((TiledMapTileLayer) groundLayer); batch.flush();")
+        .replace("for (ZoodiniSprite obj : sprites) {", "batch.flush(); for (ZoodiniSprite obj : sprites) {")
+        .replace("batch.drawMesh(this.mesh, this.transform, false);", "batch.flush(); batch.drawMesh(this.mesh, this.transform, false); batch.flush();")
         .replace("Controllers.get().getXBoxControllers()", "new Array<XBoxController>()")
     }
 }
