@@ -1,0 +1,31 @@
+name: Zoodini web build
+on:
+  push:
+    branches: [web]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Check runtime dependencies and assets
+        run: |
+          ls -l dependencies
+          du -sh assets/*
+          find assets -type f -size +5M -ls
+          for lib in dependencies/*.jar; do
+            jar tf "$lib" | grep -E '(assets|audio|graphics|render|controllers|input|AssetDirectory|SpriteBatch|GameCanvas|Gdx|Shader)' | head -100
+          done
+      - name: Compile game
+        run: bash gradlew :core:classes
