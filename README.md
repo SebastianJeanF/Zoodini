@@ -2,6 +2,8 @@
 
 **[Play Zoodini in your browser](https://sebastianjeanf.github.io/Zoodini/)** · Desktop keyboard and mouse recommended.
 
+[Original Cornell 2025 Showcase (archived)](https://web.archive.org/web/20250605154808/https://gdiac.cs.cornell.edu/gdiac/showcase/gallery/zoodini/)
+
 ## Description
 Help Gar the Cat and Otto the Octopus use stealth and strategy to outmaneuver guards and free their animal friends from captivity!
 
