@@ -1,5 +1,7 @@
 # Zoodini
 
+**[Play Zoodini in your browser](https://sebastianjeanf.github.io/Zoodini/)** · Desktop keyboard and mouse recommended.
+
 ## Description
 Help Gar the Cat and Otto the Octopus use stealth and strategy to outmaneuver guards and free their animal friends from captivity!
 
