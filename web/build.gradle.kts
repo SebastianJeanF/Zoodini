@@ -20,6 +20,14 @@ val webCore by tasks.registering(Sync::class) {
         .replace("edu.cornell.gdiac.assets.AssetDirectory", "walknroll.zoodini.web.AssetDirectory")
         // TeaVM's sort writes via indexed set(), which shifts entries in GDIAC's pooled list.
         .replace("PooledList<ZoodiniSprite>", "java.util.ArrayList<ZoodiniSprite>")
+        // Decorative tree images overlap the map edges in level 17. Only the
+        // bare ZoodiniSprite is scenery. Keep bounds checks for every actor.
+        .replace("assert inBounds(sprite.getObstacle())",
+            "assert sprite.getClass() == ZoodiniSprite.class || inBounds(sprite.getObstacle())")
+        // A returning player would otherwise fall through from EXIT_STORYBOARD
+        // to EXIT_PLAY and allocate the same level twice.
+        .replace("\t\t\t\t\tstartGameplay(selectedLevel);",
+            "\t\t\t\t\tstartGameplay(selectedLevel); break;")
         // Browsers cannot quit the application. Link back to the game repository instead.
         .replace("new TextButton(\"Quit\", skin)", "new TextButton(\"GitHub\", skin)")
         .replace("listener.exitScreen(MenuScene.this, GDXRoot.EXIT_QUIT);",
