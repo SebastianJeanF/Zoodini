@@ -25,7 +25,11 @@ jobs:
           cache-read-only: false
       - name: Build web game
         run: |
+          # The plugin scans the asset directory during project configuration.
+          gradle -p web -Dorg.gradle.jvmargs=-Xmx5g webAssets
+          test -s web/build/webAssets/sounds/cat-meow.ogg
           gradle -p web -Dorg.gradle.jvmargs=-Xmx5g gdx_teavm_web_js_build
+          du -sh web/build/dist/js/webapp/assets/*
           root=web/build/dist/js/webapp
           cp web/index.html "$root/index.html"
           echo "WEB_ROOT=$root" >> "$GITHUB_ENV"
