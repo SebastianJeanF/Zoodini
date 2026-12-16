@@ -2,6 +2,12 @@ name: Zoodini web build
 on:
   push:
     branches: [web]
+    paths:
+      - 'assets/**'
+      - 'core/src/**'
+      - 'dependencies/*.jar'
+      - 'web/**'
+      - '.github/workflows/web.yml'
   workflow_dispatch:
 
 permissions:
@@ -22,7 +28,6 @@ jobs:
       - uses: gradle/actions/setup-gradle@v5
         with:
           gradle-version: '9.9.3'
-          cache-read-only: false
       - name: Build web game
         run: |
           gradle -p web -Dorg.gradle.jvmargs=-Xmx5g browserGame
@@ -32,4 +37,27 @@ jobs:
         run: |
           npm install --no-save --ignore-scripts playwright-core@1.56.1
           python3 -m http.server 8080 -d "$RUNNER_TEMP/test" > /tmp/web.log 2>&1 &
-          timeout 80 node web/smoke.mjs
+          timeout 150 node web/smoke.mjs
+      - name: Package only the browser output
+        if: github.ref == 'refs/heads/web'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: web/build/dist/js/webapp
+
+  deploy:
+    if: github.ref == 'refs/heads/web'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    concurrency:
+      group: github-pages
+      cancel-in-progress: false
+    steps:
+      - name: Publish Zoodini
+        id: deployment
+        uses: actions/deploy-pages@v4

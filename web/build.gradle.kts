@@ -20,6 +20,10 @@ val webCore by tasks.registering(Sync::class) {
         .replace("edu.cornell.gdiac.assets.AssetDirectory", "walknroll.zoodini.web.AssetDirectory")
         // TeaVM's sort writes via indexed set(), which shifts entries in GDIAC's pooled list.
         .replace("PooledList<ZoodiniSprite>", "java.util.ArrayList<ZoodiniSprite>")
+        // Browsers cannot quit the application. Link back to the game repository instead.
+        .replace("new TextButton(\"Quit\", skin)", "new TextButton(\"GitHub\", skin)")
+        .replace("listener.exitScreen(MenuScene.this, GDXRoot.EXIT_QUIT);",
+            "Gdx.net.openURI(\"https://github.com/SebastianJeanF/Zoodini\");")
         .replace("Controllers.get().getXBoxControllers()", "new Array<XBoxController>()")
     }
 }
