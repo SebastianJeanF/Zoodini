@@ -62,7 +62,8 @@ val webAssets by tasks.registering(Sync::class) {
             .replaceFirst("\"cols\": 7", "\"cols\": 3"))
     }
 }
-tasks.matching { it.name.startsWith("gdx_teavm_") }.configureEach { dependsOn(webAssets) }
+// The TeaVM generator copies assets and builds its manifest before packaging.
+tasks.matching { it.name == "generateJavaScript" }.configureEach { dependsOn(webAssets) }
 
 gdxTeaVM {
     assets(file("build/webAssets"))
@@ -76,4 +77,10 @@ gdxTeaVM {
         preservedClasses.addAll(file("../assets/uiskins/zoodini/uiskin.json").readLines()
             .filter { it.startsWith("com.badlogic.gdx.") }.map { it.substringBefore(":") })
     }
+}
+
+tasks.register<Copy>("browserGame") {
+    dependsOn("gdx_teavm_web_js_build")
+    from("index.html")
+    into(layout.buildDirectory.dir("dist/js/webapp"))
 }

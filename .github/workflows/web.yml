@@ -25,16 +25,11 @@ jobs:
           cache-read-only: false
       - name: Build web game
         run: |
-          # The plugin scans the asset directory during project configuration.
-          gradle -p web -Dorg.gradle.jvmargs=-Xmx5g webAssets
-          test -s web/build/webAssets/sounds/cat-meow.ogg
-          gradle -p web -Dorg.gradle.jvmargs=-Xmx5g gdx_teavm_web_js_build
-          du -sh web/build/dist/js/webapp/assets/*
-          root=web/build/dist/js/webapp
-          cp web/index.html "$root/index.html"
-          echo "WEB_ROOT=$root" >> "$GITHUB_ENV"
+          gradle -p web -Dorg.gradle.jvmargs=-Xmx5g browserGame
+          mkdir -p "$RUNNER_TEMP/test"
+          ln -s "$PWD/web/build/dist/js/webapp" "$RUNNER_TEMP/test/Zoodini"
       - name: Test game in Chromium
         run: |
           npm install --no-save --ignore-scripts playwright-core@1.56.1
-          python3 -m http.server 8080 -d "$WEB_ROOT" > /tmp/web.log 2>&1 &
+          python3 -m http.server 8080 -d "$RUNNER_TEMP/test" > /tmp/web.log 2>&1 &
           timeout 80 node web/smoke.mjs
